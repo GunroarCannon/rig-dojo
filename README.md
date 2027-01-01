@@ -14,6 +14,7 @@ A free practice studio in your browser that looks and works like Blender. Learn 
 | Weight painting: fix the eyes | Read the heat map and paint weights by hand | Ctrl+click bone, draw, Ctrl to subtract, F |
 | Arms and mirroring | Build one arm, name it `.L`, then Symmetrize | E, F2, Armature > Symmetrize |
 | Bouncing ball | Keyframes, timeline, graph editor, interpolation | I, arrows, T, Ctrl+E |
+| Squash and stretch | The first principle of animation, keying a single channel | S Z, hover + I, Alt+S, Shift+Z |
 | Pose and animate Lofi | Pose a real character, copy and flip-paste poses | Ctrl+C, Ctrl+Shift+V |
 | Mocap and timing | Load a Mixamo clip and speed it up in the Dope Sheet | S in the Dope Sheet |
 | IK: plant the feet | IK constraint, target and pole | Shift+I |
@@ -51,7 +52,7 @@ It also works on a phone or tablet: the lesson sits at the bottom, and the **Key
 
 - Middle mouse drag: orbit. Shift+middle: pan. Wheel: zoom. Numpad 1, 3, 7: front, side, top. Numpad . or Home: frame selected.
 - Left click: select. Shift+click: add to selection. A: select all. Alt+A: deselect.
-- G, R, S: move, rotate, scale. Then X, Y or Z to lock an axis, type a number, Enter or click to confirm, right click or Esc to cancel.
+- G, R, S: move, rotate, scale. Then X, Y or Z to lock an axis (Shift+Z locks to the plane without Z), type a number, Enter or click to confirm, right click or Esc to cancel.
 - Tab: Edit Mode. Ctrl+Tab: Pose Mode or Weight Paint (with an armature). The mode menu has Sculpt Mode.
 - I: insert keyframe. Hover a field and press I to key just that value. Space: play. Arrow keys: step frames.
 - Ctrl+Z, Ctrl+Shift+Z: undo, redo. The ` key opens the view pie menu. The menus and right-click menus hold everything else.

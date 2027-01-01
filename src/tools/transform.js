@@ -65,7 +65,7 @@ export function startTransform(type, mouse, opts = {}) {
   const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(planeN, center);
   const hitPlane = (x, y) => rayAt(x, y).intersectPlane(plane, V()) || center.clone();
   const start = { x: mouse.x, y: mouse.y, p: hitPlane(mouse.x, mouse.y) };
-  let axis = -1, local = false, typed = '', precise = false, snapOn = false;
+  let axis = -1, local = false, typed = '', precise = false, snapOn = false, excl = -1; // excl: Shift+axis locks to the plane without that axis
   let last = { x: mouse.x, y: mouse.y };
   const startAng = Math.atan2(-(mouse.y - cs.y), mouse.x - cs.x);
   let accAng = 0, prevAng = startAng;
@@ -87,7 +87,7 @@ export function startTransform(type, mouse, opts = {}) {
     let hud = '';
     if (type === 'G') {
       let d;
-      if (typedVal !== null) { d = axisVec(axis < 0 ? 0 : axis).multiplyScalar(typedVal); }
+      if (typedVal !== null) { d = excl >= 0 ? V(1, 1, 1).setComponent(excl, 0).multiplyScalar(typedVal) : axisVec(axis < 0 ? 0 : axis).multiplyScalar(typedVal); }
       else {
         let x = mx, y = my;
         if (precise && fineAnchor) { x = fineAnchor.x + (mx - fineAnchor.x) * 0.1; y = fineAnchor.y + (my - fineAnchor.y) * 0.1; }
@@ -100,10 +100,11 @@ export function startTransform(type, mouse, opts = {}) {
           if (sl > 1e-3) { sd.multiplyScalar(1 / sl); const mv = (x - start.x) * sd.x + (y - start.y) * sd.y; d = a.multiplyScalar(mv / sl); }
           else d = a.multiplyScalar(d.dot(a));
         }
+        if (excl >= 0) d.setComponent(excl, 0);
         if (snapOn) { const step = precise ? 0.01 : 0.1; d.set(Math.round(d.x / step) * step, Math.round(d.y / step) * step, Math.round(d.z / step) * step); }
       }
       moveBy(t, d);
-      hud = axis >= 0 ? `D: ${d.getComponent(axis).toFixed(3)} m along ${local ? 'local' : 'global'} ${AX[axis]}` : `D: ${d.x.toFixed(3)} | ${d.y.toFixed(3)} | ${d.z.toFixed(3)}  (${d.length().toFixed(3)} m)`;
+      hud = excl >= 0 ? `D: ${d.x.toFixed(3)} | ${d.y.toFixed(3)} | ${d.z.toFixed(3)}  (locked ${AX[excl]})` : axis >= 0 ? `D: ${d.getComponent(axis).toFixed(3)} m along ${local ? 'local' : 'global'} ${AX[axis]}` : `D: ${d.x.toFixed(3)} | ${d.y.toFixed(3)} | ${d.z.toFixed(3)}  (${d.length().toFixed(3)} m)`;
     } else if (type === 'R') {
       let ang;
       if (typedVal !== null) ang = typedVal * DEG;
@@ -127,9 +128,9 @@ export function startTransform(type, mouse, opts = {}) {
         if (precise) f = 1 + (f - 1) * 0.1;
         if (snapOn) f = Math.round(f * 10) / 10;
       }
-      const fv = axis >= 0 ? [1, 1, 1].map((v, i) => i === axis ? f : 1) : [f, f, f];
+      const fv = axis >= 0 ? [1, 1, 1].map((v, i) => i === axis ? f : 1) : [f, f, f].map((v, i) => i === excl ? 1 : v);
       scaleBy(t, fv, center);
-      hud = `Scale: ${f.toFixed(3)}` + (axis >= 0 ? ` along ${AX[axis]}` : '');
+      hud = `Scale: ${f.toFixed(3)}` + (axis >= 0 ? ` along ${AX[axis]}` : excl >= 0 ? ` (locked ${AX[excl]})` : '');
     }
     if (typed) hud += `   [typed: ${typed}]`;
     setHud(hud + '   ·   <small>X/Y/Z axis · type a number · click/Enter to confirm · right-click/Esc to cancel</small>');
@@ -146,6 +147,8 @@ export function startTransform(type, mouse, opts = {}) {
       const k = e.key;
       if (k === 'x' || k === 'y' || k === 'z' || k === 'X' || k === 'Y' || k === 'Z') {
         const i = 'xyz'.indexOf(k.toLowerCase());
+        if (e.shiftKey) { excl = excl === i ? -1 : i; axis = type === 'R' && excl >= 0 ? excl : -1; local = false; precise = false; if (excl >= 0) flag(`plane-${type}-${AX[i]}`); apply(last.x, last.y); return true; }
+        excl = -1;
         if (axis === i && !local) local = true; else if (axis === i && local) { axis = -1; local = false; } else { axis = i; local = false; }
         apply(last.x, last.y); return true;
       }

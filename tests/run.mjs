@@ -1,6 +1,6 @@
 // Runs every lesson test in a headless browser. Start the dev server first: npm run dev -- --port 5312
 import { execFileSync } from 'node:child_process';
-const files = ['basics', 'bones', 'rigging', 'anim', 'new-lessons', 'ik-sculpt', 'rigall', 'screens'];
+const files = ['basics', 'bones', 'rigging', 'anim', 'squash', 'new-lessons', 'ik-sculpt', 'rigall', 'screens'];
 let failed = 0;
 for (const f of files) {
   try {

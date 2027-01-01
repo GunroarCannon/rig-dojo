@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { app, getObj, objByName, active, emit } from '../core/app.js';
 import { addArmature, makeBone, worldMatrix } from '../core/objects.js';
 import { meshData, autoWeights } from '../core/weights.js';
-import { findCurve, keyTransforms } from '../core/anim.js';
+import { findCurve, keyTransforms, insertKey } from '../core/anim.js';
 import * as assets from '../assets.js';
 import * as ops from '../ops.js';
 import { vp, setView } from '../render/viewport.js';
@@ -157,6 +157,25 @@ export const LESSONS = [
       { text: `Now the rise: click the point at frame 12, press ${K('T')} > <b>Quadratic</b>, then ${K('Ctrl', 'E')} > <b>Ease Out</b> (fast off the floor, slow at the top).`, check: () => { const k = findCurve(obj('Ball'), null, 'loc', 2)?.keys.find(k => Math.abs(k.f - 12) < 0.5); return k?.ip === 'QUAD' && k?.ease === 'OUT'; }, doIt: () => { const fc = findCurve(obj('Ball'), null, 'loc', 2); fc.keys.forEach(k => { k.sel = false; }); const k = fc.keys.find(k => Math.abs(k.f - 12) < 0.5); k.ip = 'QUAD'; k.ease = 'OUT'; ops.setFrame(app.frame, { force: true }); emit('changed'); } },
       { text: `Play it again with ${K('Space')}. Now it <b>bounces</b>! That sharp V in the curve is the hit.`, check: () => (app.counters.played || 0) >= 2, doIt: () => ops.togglePlay() },
     ],
+  },
+  {
+    id: 'squash', group: 'Animation', emoji: '🏀', title: 'Squash and stretch', time: '5 min',
+    blurb: 'The first of the 12 principles of animation: squash on impact, stretch when fast. Keys on a single channel.',
+    intro: 'Your bounce from the last lesson is back, with its sharp hit. Real balls <b>squash</b> when they hit and <b>stretch</b> when they move fast. It sells weight and speed, and it is the first thing animators learn after the bounce.',
+    setup() {
+      app.shading = 'material'; const b = assets.addBall('Ball'); app.frameStart = 1; app.frameEnd = 24; selectOnly(b);
+      insertKey(b, null, 'loc', 2, 1, 3, 'QUAD'); const k = insertKey(b, null, 'loc', 2, 12, 0.5, 'QUAD'); k.keys.find(x => x.f === 12).ease = 'OUT'; insertKey(b, null, 'loc', 2, 24, 3);
+      ops.setFrame(12, { force: true }); camera([0, 0, 1.6], 8, 0, Math.PI / 2); vp.isOrtho = true; setEditor('timeline');
+    },
+    steps: [
+      { text: `We're on <b>frame 12</b>, the hit. Squash the ball: ${K('S')} ${K('Z')}, type <b>0.6</b> and press ${K('Enter')}.`, why: 'Squashing from the middle lifts the bottom off the floor a little. Blender animators often move the origin to the bottom first (Object > Set Origin) so it squashes onto the floor.', check: () => (obj('Ball')?.scl[2] ?? 1) < 0.8, doIt: () => { ops.setFrame(12); obj('Ball').scl[2] = 0.6; emit('changed'); } },
+      { text: `Key <b>only</b> the squash: in Properties (Object tab) hover <b>Scale Z</b> and press ${K('I')}. It turns yellow.`, why: 'Pressing I over one field keys just that channel, the same as right-click > Insert Keyframe in Blender. Keying everything would add location keys that soften the bounce.', focus: '#props', check: () => { const v = keyVal(obj('Ball'), 'scl', 2, 12); return v !== undefined && v < 0.8; }, doIt: () => { const b = obj('Ball'); b.scl[2] = Math.min(b.scl[2], 0.6); insertKey(b, null, 'scl', 2, 12, b.scl[2]); emit('changed'); } },
+      { text: `With only one key the ball is squashed all the time. Go to <b>frame 10</b> (${K('←')} twice). Press ${K('Alt', 'S')} to make it round again, then stretch it while it falls fast: ${K('S')} ${K('Z')} <b>1.2</b>. Key Scale Z.`, why: 'Scaling multiplies what is already there, so reset first. Alt+G, Alt+R and Alt+S reset location, rotation and scale, in Object and Pose Mode alike.', check: () => (keyVal(obj('Ball'), 'scl', 2, 10) ?? 0) > 1.05, doIt: () => { const b = obj('Ball'); ops.setFrame(10); b.scl = [1, 1, 1.2]; insertKey(b, null, 'scl', 2, 10, 1.2); emit('changed'); } },
+      { text: `Same on the way up: <b>frame 14</b>, ${K('Alt', 'S')}, ${K('S')} ${K('Z')} <b>1.2</b>, key Scale Z.`, check: () => (keyVal(obj('Ball'), 'scl', 2, 14) ?? 0) > 1.05, doIt: () => { const b = obj('Ball'); ops.setFrame(14); b.scl = [1, 1, 1.2]; insertKey(b, null, 'scl', 2, 14, 1.2); emit('changed'); } },
+      { text: `At the top the ball should be round. Go to <b>frame 5</b>, press ${K('Alt', 'S')} and key Scale Z. Do the same on <b>frame 20</b>.`, check: () => { const fc = findCurve(obj('Ball'), null, 'scl', 2); return !!fc?.keys.some(k => k.f <= 8 && Math.abs(k.v - 1) < 0.05) && fc.keys.some(k => k.f >= 16 && Math.abs(k.v - 1) < 0.05); }, doIt: () => { const b = obj('Ball'); for (const f of [5, 20]) { ops.setFrame(f); b.scl = [1, 1, 1]; insertKey(b, null, 'scl', 2, f, 1); } emit('changed'); } },
+      { text: `Press ${K('Space')}. Round at the top, long when it's fast, flat on the hit. That's squash and stretch!`, check: () => !!app.flags.played, doIt: () => ops.togglePlay() },
+    ],
+    outro: 'Bonus: real squash keeps the volume, so the ball also gets wider when it flattens. Try S, then Shift+Z (scale X and Y, not Z) on frame 12.',
   },
   {
     id: 'pose', group: 'Animation', emoji: '👋', title: 'Pose and animate Lofi', time: '6 min',
