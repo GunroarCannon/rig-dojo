@@ -445,7 +445,7 @@ export function handleKey(e) {
     if ((k === 'g' || k === 'r' || k === 's') && !ctrl && !alt) { startTransform(k.toUpperCase(), mx); return true; }
     if (alt && (k === 'r' || k === 'g' || k === 's' || k === 'R' || k === 'G' || k === 'S')) { ops.clearTransform({ r: 'rot', g: 'loc', s: 'scl' }[k.toLowerCase()]); return true; }
     if ((k === 'i' || k === 'I') && !alt) { ops.insertKeyframe(); return true; }
-    if ((k === 'a' || k === 'A') && !ctrl) { ops.selectAll(alt ? 'deselect' : 'toggle'); return true; }
+    if ((k === 'a' || k === 'A') && !ctrl && !shift) { ops.selectAll(alt ? 'deselect' : 'select'); return true; }
     return false;
   }
 
@@ -453,7 +453,7 @@ export function handleKey(e) {
   const lk = k.toLowerCase();
   if ((lk === 'g' || lk === 'r' || lk === 's') && !ctrl && !alt && !shift) { startTransform(k.toUpperCase(), mx); return true; }
   if (alt && (lk === 'g' || lk === 'r' || lk === 's')) { ops.clearTransform({ g: 'loc', r: 'rot', s: 'scl' }[lk]); return true; }
-  if (lk === 'a' && !ctrl && !shift) { ops.selectAll(alt ? 'deselect' : 'toggle'); return true; }
+  if (lk === 'a' && !ctrl && !shift) { ops.selectAll(alt ? 'deselect' : 'select'); return true; }
   if (lk === 'i' && ctrl && !shift && !alt) { ops.selectAll('invert'); return true; }
   if (lk === 'a' && shift) { addMenu(sx, sy); return true; }
 

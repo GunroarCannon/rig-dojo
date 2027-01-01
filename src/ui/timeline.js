@@ -420,4 +420,10 @@ export function editorKey(e) {
   if (e.key === 'Home') { fitView(); draw(); return true; }
   return false;
 }
+/** For tests: page position of a key in the current editor. */
+export function keyPagePos(objName, prop, index, f) {
+  const o = app.objects.find(x => x.name === objName); const fc = o?.action?.fcurves.find(c => c.prop === prop && c.index === index && c.bone === null);
+  const k = fc?.keys.find(k => Math.abs(k.f - f) < 0.5); if (!k) return null;
+  const r = canvas.getBoundingClientRect(); return { x: r.left + fx(k.f), y: r.top + (app.editor === 'graph' ? vy(k.v) : RULER + 30) };
+}
 export { draw as drawEditor, keyFrames, blip };

@@ -135,12 +135,14 @@ export const COLORS = {
 let _matcap = null;
 function clayMatcap() {
   if (_matcap) return _matcap;
+  // a warm clay matcap: light from the upper left, dark rim, so every bump shows
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  const g = x.createRadialGradient(95, 80, 10, 128, 128, 128);
-  g.addColorStop(0, '#f6e7dc'); g.addColorStop(0.35, '#c99d86'); g.addColorStop(0.8, '#6e4636'); g.addColorStop(1, '#2d1a13');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const rim = x.createRadialGradient(128, 128, 96, 128, 128, 128); rim.addColorStop(0, 'rgba(255,220,200,0)'); rim.addColorStop(1, 'rgba(255,220,200,.25)');
-  x.fillStyle = rim; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#1a0f0b'; x.fillRect(0, 0, 256, 256);
+  const g = x.createRadialGradient(92, 78, 4, 128, 128, 126);
+  g.addColorStop(0, '#fff1e6'); g.addColorStop(0.18, '#e7b89c'); g.addColorStop(0.5, '#a9704f'); g.addColorStop(0.82, '#4f2c1e'); g.addColorStop(1, '#1f120c');
+  x.fillStyle = g; x.beginPath(); x.arc(128, 128, 127, 0, Math.PI * 2); x.fill();
+  const rim = x.createRadialGradient(150, 160, 90, 128, 128, 128); rim.addColorStop(0, 'rgba(120,150,200,0)'); rim.addColorStop(1, 'rgba(120,150,200,.22)');
+  x.fillStyle = rim; x.beginPath(); x.arc(128, 128, 127, 0, Math.PI * 2); x.fill();
   _matcap = new THREE.CanvasTexture(c); _matcap.colorSpace = THREE.SRGBColorSpace; return _matcap;
 }
 
@@ -516,7 +518,7 @@ export function pickSurface(objId, x, y) {
   });
   if (px[0] === 255 && px[1] === 255 && px[2] === 255 && px[3] === 255) return null;
   // unpack RGBA depth (three.js packDepthToRGBA)
-  const d = px[0] / 255 / (256 * 256 * 256) + px[1] / 255 / (256 * 256) + px[2] / 255 / 256 + px[3] / 255;
+  const d = px[0] / 256 + px[1] / 65536 + px[2] / 16777216 + px[3] / 255 / 16777216; // three.js unpackRGBAToDepth
   if (d >= 0.99999) return null;
   const ndc = new THREE.Vector3(x / vp.width * 2 - 1, -(y / vp.height) * 2 + 1, d * 2 - 1);
   return ndc.unproject(vp.camera);

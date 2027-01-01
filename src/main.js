@@ -5,12 +5,13 @@ import { initViewport, renderNow, vp } from './render/viewport.js';
 import { initInput, updateBrushCursor } from './tools/input.js';
 import { initProperties } from './ui/properties.js';
 import { initOutliner } from './ui/outliner.js';
-import { initTimeline } from './ui/timeline.js';
+import { initTimeline, keyPagePos } from './ui/timeline.js';
 import { initTopbar, initViewportHeader, initToolbar, initOverlayText, initNavGizmo, initNPanel, initStatusbar, initKeypad, initSplitters } from './ui/shell.js';
 import { initTutor, openHome, startLesson, progress, lessonState } from './lessons/tutor.js';
-import { toScreen } from './render/viewport.js';
+import { toScreen, pickSurface, pickMeshAt } from './render/viewport.js';
 import { worldMatrix } from './core/objects.js';
 import { evalPose, headOf, tailOf } from './core/armature.js';
+import { deformedPositions, meshData } from './core/weights.js';
 import * as THREE from 'three';
 import { openTips, openShortcuts } from './tips.js';
 import { saveProject, openProject, exportGLB } from './io.js';
@@ -88,7 +89,9 @@ function init() {
     const s = toScreen(p); return { x: r.left + s.x, y: r.top + s.y };
   };
   const worldToPage = (x, y, z) => { const r = document.getElementById('vp-canvas').getBoundingClientRect(); const s = toScreen(new THREE.Vector3(x, y, z)); return { x: r.left + s.x, y: r.top + s.y }; };
-  window.__rigdojo = { app, ops, vp, startLesson, assets, progress, lessonState, screenOf, worldToPage };
+  const vertsScreen = (name, idx) => { const o = app.objects.find(x => x.name === name); const P = deformedPositions(o); return idx.map(i => worldToPage(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); };
+  const groupAvg = (name, group, idx) => { const o = app.objects.find(x => x.name === name); const g = meshData(o).groups.get(group); let s = 0; for (const i of idx) s += g[i]; return s / idx.length; };
+  window.__rigdojo = { app, ops, vp, startLesson, assets, progress, lessonState, screenOf, worldToPage, vertsScreen, groupAvg, pickSurface, pickMeshAt, edKeyPos: keyPagePos };
   void toast;
 }
 init();

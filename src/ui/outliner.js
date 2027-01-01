@@ -22,7 +22,9 @@ export function render() {
   const walk = (o, depth) => {
     const [ic, cls] = icon(o);
     const hasKids = kids(o.id).length || o.type === 'armature' || o.armMod;
-    const isOpen = open.has(o.id) || (o.type === 'armature' && app.activeId === o.id && (app.mode === 'pose' || app.mode === 'edit'));
+    const act = app.activeId && getObj(app.activeId);
+    const holdsActive = !!act && (() => { let p = act.parent, n = 0; while (p && n++ < 50) { if (p === o.id) return true; p = getObj(p)?.parent; } return false; })();
+    const isOpen = open.has(o.id) || holdsActive || (o.type === 'armature' && app.activeId === o.id && (app.mode === 'pose' || app.mode === 'edit'));
     const row = h('div', { class: 'ol-row' + (app.selected.has(o.id) ? ' selected' : '') + (app.activeId === o.id ? ' active' : ''), style: `padding-left:${depth * 14 + 2}px`, 'data-obj': o.name });
     const tw = h('span', { class: 'tw' }, hasKids ? (isOpen ? '▾' : '▸') : '');
     tw.addEventListener('click', (e) => { e.stopPropagation(); open.has(o.id) ? open.delete(o.id) : open.add(o.id); render(); });

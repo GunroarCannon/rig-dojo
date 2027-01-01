@@ -36,15 +36,21 @@ const URL = (process.env.URL || 'http://localhost:5312/');
   p = await R(() => window.__rigdojo.screenOf('Armature', 'Head', 0.6));
   await page.keyboard.down('Control'); await page.mouse.click(p.x, p.y); await page.keyboard.up('Control'); await wait(); await log('ctrl-click head');
   await shot(page, 'd4-heatmap');
-  // paint over the eyes: they are near the head's front; find eye screen position from world coords via the deformed mesh
-  const eyes = await R(() => { const d = window.__rigdojo; const o = d.app.objects.find(x => x.name === 'Noodle'); const n = d.vp.nodes.get(o.id); const { deformedPositions } = {}; return null; });
-  // use the head bone middle, offset toward the viewer: paint strokes around the upper head
-  for (let pass = 0; pass < 3; pass++) {
-    const h = await R(() => window.__rigdojo.screenOf('Armature', 'Head', 0.35));
-    await page.mouse.move(h.x - 40, h.y - 10); await page.mouse.down();
-    for (let i = 0; i <= 20; i++) await page.mouse.move(h.x - 40 + i * 4, h.y - 10 + Math.sin(i) * 12);
-    await page.mouse.up(); await wait(120);
+  // paint over each eye: find where the eye vertices are on screen right now
+  const eyes = await R(() => window.__rigdojo.app._lessonData.eyes);
+  const pts = await R((e) => window.__rigdojo.vertsScreen('Noodle', e), eyes);
+  const left = pts.filter((q, i) => i % 1 === 0);
+  const cxs = [...pts].sort((a, b) => a.x - b.x);
+  const groups = [cxs.slice(0, cxs.length >> 1), cxs.slice(cxs.length >> 1)];
+  for (const g of groups) {
+    const mx = g.reduce((s, q) => s + q.x, 0) / g.length, my = g.reduce((s, q) => s + q.y, 0) / g.length;
+    for (let pass = 0; pass < 3; pass++) {
+      await page.mouse.move(mx - 25, my - 15); await page.mouse.down();
+      for (let i = 0; i <= 12; i++) await page.mouse.move(mx - 25 + i * 4, my - 15 + (i % 4) * 10);
+      await page.mouse.up(); await wait(80);
+    }
   }
+  console.log('eye avg Head weight:', (await R((e) => window.__rigdojo.groupAvg('Noodle', 'Head', e), eyes)).toFixed(3));
   await log('painted');
   const avg = await R(() => { const d = window.__rigdojo; return null; });
   await shot(page, 'd5-painted');
