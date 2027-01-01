@@ -94,4 +94,20 @@ function init() {
   window.__rigdojo = { app, ops, vp, startLesson, assets, progress, lessonState, screenOf, worldToPage, vertsScreen, groupAvg, pickSurface, pickMeshAt, edKeyPos: keyPagePos };
   void toast;
 }
-init();
+function startupFailed(err) {
+  console.error(err);
+  const webgl = /webgl|context/i.test(String(err && err.message));
+  const box = document.createElement('div');
+  box.id = 'startup-error';
+  box.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;background:#1d1d1d;color:#ddd;font:15px/1.5 system-ui,sans-serif;z-index:9999;padding:24px';
+  const card = document.createElement('div');
+  card.style.cssText = 'max-width:460px;background:#2b2b2b;border:1px solid #444;border-radius:8px;padding:20px 24px';
+  const h = document.createElement('h2'); h.textContent = 'Rig Dojo could not start'; h.style.cssText = 'margin:0 0 8px;color:#e8863a;font-size:20px';
+  const p = document.createElement('p'); p.style.margin = '0 0 10px';
+  p.textContent = webgl
+    ? 'This browser has 3D graphics (WebGL) turned off or unavailable. Try Chrome, Edge or Firefox with hardware acceleration on, or another device.'
+    : 'Something went wrong while loading. Reloading the page usually fixes it.';
+  const d = document.createElement('p'); d.style.cssText = 'margin:0;color:#999;font-size:13px'; d.textContent = 'Details: ' + (err && err.message || err);
+  card.append(h, p, d); box.append(card); document.body.append(box);
+}
+try { init(); } catch (err) { startupFailed(err); }
