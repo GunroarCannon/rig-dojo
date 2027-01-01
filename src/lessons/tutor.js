@@ -8,7 +8,7 @@ import { setWorkspace } from '../ui/shell.js';
 
 const KEY = 'rigdojo.progress';
 export const progress = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || { done: [], xp: 0 }; } catch { return { done: [], xp: 0 }; } })();
-const save = () => localStorage.setItem(KEY, JSON.stringify(progress));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch {} };
 
 let panel, run = null, timer = 0;
 export const lessonState = () => run ? { id: run.L.id, step: run.step, of: run.L.steps.length, done: run.done } : null;

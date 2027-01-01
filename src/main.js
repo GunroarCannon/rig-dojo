@@ -22,7 +22,7 @@ import { resetScene } from './scene.js';
 import * as assets from './assets.js';
 import * as ops from './ops.js';
 
-app.sound = localStorage.getItem('rigdojo.sound') !== '0';
+app.sound = (() => { try { return localStorage.getItem('rigdojo.sound') !== '0'; } catch { return true; } })();
 
 function about() {
   showWindow('About Rig Dojo', h('div', { html: `

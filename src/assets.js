@@ -73,6 +73,35 @@ export function addNoodle(name = 'Noodle') {
   return o;
 }
 
+/** Buddy: a little figure with arms out (T-pose), facing -Y, for rigging arms. */
+export function buddyGeometry() {
+  const parts = [];
+  const torso = new THREE.CapsuleGeometry(0.3, 0.62, 8, 24); torso.rotateX(Math.PI / 2); torso.translate(0, 0, 1.0); setUV(torso, 0, 0.5, 1, 1); parts.push(torso);
+  const head = new THREE.SphereGeometry(0.27, 24, 16); head.rotateX(Math.PI / 2); head.translate(0, 0, 1.72); setUV(head, 0, 0.5, 1, 1); parts.push(head);
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.CapsuleGeometry(0.095, 0.82, 6, 16); arm.rotateZ(Math.PI / 2); arm.translate(sx * 0.78, 0, 1.3); setUV(arm, 0, 0.5, 1, 1); parts.push(arm);
+    const leg = new THREE.CapsuleGeometry(0.12, 0.5, 6, 16); leg.rotateX(Math.PI / 2); leg.translate(sx * 0.15, 0, 0.37); setUV(leg, 0, 0.5, 1, 1); parts.push(leg);
+    const eye = new THREE.SphereGeometry(0.065, 14, 10); eye.translate(sx * 0.09, -0.225, 1.77); setUV(eye, 0.05, 0.05, 0.45, 0.45); parts.push(eye);
+    const pup = new THREE.SphereGeometry(0.032, 10, 8); pup.translate(sx * 0.094, -0.278, 1.77); setUV(pup, 0.55, 0.05, 0.95, 0.45); parts.push(pup);
+  }
+  for (const p of parts) p.deleteAttribute('normal');
+  return finish(mergeGeometries(parts.map(p => p.index ? p.toNonIndexed() : p)));
+}
+export function addBuddy(name = 'Buddy') {
+  return addMesh(name, buddyGeometry(), { map: buddyTex(), color: 0x7fb6ff, kind: 'buddy' });
+}
+const buddyTex = () => canvasTex(256, 256, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#8fd0ff'); g.addColorStop(1, '#4f8ee8');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  x.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 16; i++) x.fillRect(i * 16, 0, 6, 128);
+  x.fillStyle = '#fbfbf5'; x.fillRect(0, 128, 128, 128); x.fillStyle = '#1b1b24'; x.fillRect(128, 128, 128, 128);
+});
+export const buddyTexture = () => buddyTex();
+export function addBuddyRig(name = 'BuddyRig') {
+  const bones = [makeBone('Spine', [0, 0, 0.62], [0, 0, 1.02]), makeBone('Chest', [0, 0, 1.02], [0, 0, 1.3], 'Spine', true), makeBone('Head', [0, 0, 1.3], [0, 0, 2.0], 'Chest', true)];
+  const a = addArmature(name, bones); a.inFront = true; return a;
+}
+
 export function addBall(name = 'Ball') {
   const g = new THREE.SphereGeometry(0.5, 32, 20); g.rotateX(Math.PI / 2);
   const o = addMesh(name, finish(g, false), { map: ballTex(), color: 0xff6a5f, kind: 'ball' });

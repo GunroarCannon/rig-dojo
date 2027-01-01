@@ -64,7 +64,7 @@ export function initTopbar({ onLessons, onTips, onNew, onSave, onOpen, onExport,
   document.getElementById('btn-lessons').onclick = onLessons;
   document.getElementById('btn-tips').onclick = onTips;
   const snd = document.getElementById('btn-sound'); snd.classList.toggle('muted', !app.sound);
-  snd.onclick = () => { app.sound = !app.sound; snd.classList.toggle('muted', !app.sound); localStorage.setItem('rigdojo.sound', app.sound ? '1' : '0'); };
+  snd.onclick = () => { app.sound = !app.sound; snd.classList.toggle('muted', !app.sound); try { localStorage.setItem('rigdojo.sound', app.sound ? '1' : '0'); } catch {} };
   const kb = document.getElementById('btn-keys');
   kb.onclick = () => { const k = document.getElementById('keypad'); k.classList.toggle('open'); kb.classList.toggle('on', k.classList.contains('open')); };
   if (matchMedia('(pointer: coarse)').matches) { document.getElementById('keypad').classList.add('open'); kb.classList.add('on'); }

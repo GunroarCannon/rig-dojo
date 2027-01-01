@@ -269,14 +269,19 @@ export function flipName(n) {
 
 /** Armature > Symmetrize: copy bones ending in .L to .R (mirror across X), or the other way. */
 export function symmetrize(arm) {
-  const sel = selectedBones(arm); const made = [];
+  const sel = selectedBones(arm).filter(b => flipName(b.name)); const made = [], pairs = [];
   for (const b of sel) {
-    const fn = flipName(b.name); if (!fn) continue;
+    const fn = flipName(b.name);
     let m = arm.bones.find(x => x.name === fn);
-    const parentFlip = b.parent ? (flipName(b.parent) && arm.bones.some(x => x.name === flipName(b.parent)) ? flipName(b.parent) : b.parent) : null;
     if (!m) { m = makeBone(fn, [0, 0, 0], [0, 0, 1]); arm.bones.push(m); made.push(m); }
     m.head = [-b.head[0], b.head[1], b.head[2]]; m.tail = [-b.tail[0], b.tail[1], b.tail[2]]; m.roll = -b.roll;
-    m.parent = parentFlip; m.connected = b.connected; m.deform = b.deform; m.envelope = b.envelope;
+    m.connected = b.connected; m.deform = b.deform; m.envelope = b.envelope;
+    pairs.push([b, m]);
+  }
+  // parents last, once every mirrored bone exists
+  for (const [b, m] of pairs) {
+    const pf = b.parent && flipName(b.parent);
+    m.parent = pf && arm.bones.some(x => x.name === pf) ? pf : b.parent;
   }
   return made;
 }

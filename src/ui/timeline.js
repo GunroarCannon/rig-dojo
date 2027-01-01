@@ -371,6 +371,35 @@ function grabKeys(start, e) {
   });
 }
 
+/** S in the Dope Sheet: stretch or squeeze the timing of the selected keys around the current frame. */
+function scaleKeys() {
+  const sel = selected(); if (!sel.length) return toast('Select keys first (hover here and press A)', 'warn');
+  const snap = snapshot(); const orig = sel.map(it => ({ it, f: it.k.f }));
+  const r = canvas.getBoundingClientRect(), pivot = app.frame, px = r.left + fx(pivot);
+  let startX = null, factor = 1;
+  const apply = (cx) => {
+    if (startX === null) startX = cx;
+    const d0 = startX - px; factor = Math.abs(d0) < 4 ? 1 : Math.max(0.05, (cx - px) / d0);
+    for (const o of orig) o.it.k.f = Math.round(pivot + (o.f - pivot) * factor);
+    setHud(`Scale keys: ${factor.toFixed(2)}×  (around frame ${pivot})`); ops.setFrame(app.frame, { force: true }); draw();
+  };
+  startModal({
+    name: 'ed-scale',
+    move(ev) { apply(ev.cx ?? ev.x); },
+    key(ev) { if (ev.key === 'Escape') { this.cancel(); return true; } if (ev.key === 'Enter') { this.confirm(); return true; } return false; },
+    confirm() {
+      setHud('');
+      for (const o of app.objects) if (o.action) for (const fc of o.action.fcurves) {
+        const byF = new Map(); for (const k of fc.keys) { const prev = byF.get(k.f); if (!prev || (k.sel && !prev.sel)) byF.set(k.f, k); }
+        fc.keys = [...byF.values()].sort((a, b) => a.f - b.f);
+      }
+      commitSnapshot('Scale keys', snap); flag('keys-scaled'); app.counters.keyScale = factor; ops.setFrame(app.frame, { force: true }); emit('changed'); draw();
+    },
+    cancel() { setHud(''); restoreSnapshot(snap); emit('changed'); draw(); },
+  });
+  setHud('Move the mouse to stretch or squeeze the timing, click to confirm');
+}
+
 function deleteKeys() {
   if (!selected().length) return toast('Select keys to delete', 'warn');
   checkpoint('Delete keys', () => { for (const o of app.objects) if (o.action) { for (const fc of o.action.fcurves) fc.keys = fc.keys.filter(k => !k.sel); o.action.fcurves = o.action.fcurves.filter(fc => fc.keys.length); } });
@@ -412,6 +441,7 @@ export function editorKey(e) {
   const mx = r.left + W / 2, my = r.top + H / 2;
   if (app.editor === 'timeline') return false;
   if (k === 'a' && !e.ctrlKey) { const all = allKeys(); const any = all.some(it => it.k.sel); for (const it of all) it.k.sel = e.altKey ? false : !any; draw(); return true; }
+  if (k === 's' && !e.ctrlKey && app.editor === 'dopesheet') { scaleKeys(); return true; }
   if (k === 'g' && !e.ctrlKey) { const s = selected()[0]; if (!s) { toast('Select keys first', 'warn'); return true; } grabKeys({ x: fx(s.k.f), y: vy(s.k.v) }, { clientX: r.left + fx(s.k.f), clientY: r.top + vy(s.k.v) }); return true; }
   if ((k === 'x' || e.key === 'Delete') && !e.ctrlKey) { deleteKeys(); return true; }
   if (k === 'd' && e.shiftKey) { duplicateKeys(e); return true; }

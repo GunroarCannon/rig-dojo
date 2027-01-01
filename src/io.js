@@ -54,7 +54,7 @@ export async function loadProject(d) {
     g.computeVertexNormals();
     const groups = new Map(); for (const [k, v] of Object.entries(m.groups)) groups.set(k, unb64(v, Float32Array));
     let map = null;
-    if (m.kind === 'noodle') map = assets.noodleTexture(); else if (m.kind === 'ball') map = assets.ballTexture();
+    if (m.kind === 'noodle') map = assets.noodleTexture(); else if (m.kind === 'ball') map = assets.ballTexture(); else if (m.kind === 'buddy') map = assets.buddyTexture();
     else if (m.character) { try { const gl = await assets.loadGLB(assets.CHARACTERS[m.character].file); gl.scene.traverse(x => { if (x.isSkinnedMesh && !map) map = x.material.map; }); } catch { /* no texture */ } }
     app.meshes.set(key, { geom: g, groups, groupOrder: m.groupOrder, map, color: m.color, sculpted: 0, dirtySkin: true });
   }
