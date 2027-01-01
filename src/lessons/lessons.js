@@ -191,7 +191,7 @@ export const LESSONS = [
     id: 'ik', group: 'Animation', emoji: '🦵', title: 'IK: plant the feet', time: '6 min',
     blurb: 'Add an Inverse Kinematics constraint with Shift+I, drag the target, and aim the knee with a pole.',
     intro: 'Rotating bones one by one is <b>FK</b> (forward kinematics). <b>IK</b> works backwards: you move a <b>target</b> and the bones bend to reach it. Perfect for feet on the ground and hands on a wall.',
-    async setup() { const { arm } = await sceneLofi(); selectOnly(arm); ops.setMode('pose'); camera([0.2, 0, 0.5], 3.4, 0.9, 1.35); },
+    async setup() { const { arm } = await sceneLofi(); selectOnly(arm); ops.setMode('pose'); camera([0.2, 0, 0.85], 4.6, 0.9, 1.35); },
     steps: [
       { text: 'In Pose Mode, click Lofi\'s <b>shin</b> on your right: the bone named <b>LeftLeg</b> (between knee and ankle).', check: () => bone(obj('LofiRig'), 'LeftLeg')?.sel && obj('LofiRig')?.activeBone === 'LeftLeg', doIt: () => ops.selectBone(obj('LofiRig'), 'LeftLeg') },
       { text: `Press ${K('Shift', 'I')}. We add an <b>IK constraint</b> that reaches for a new target at the ankle (Blender asks: <i>To New Empty Object</i>).`, why: 'The bone gets a yellow tint and a dashed line to its target. Chain Length 2 means the shin and the thigh bend; the hip stays.', check: () => !!bone(obj('LofiRig'), 'LeftLeg')?.constraints.some(c => c.type === 'IK' && c.target), doIt: () => { ops.selectBone(obj('LofiRig'), 'LeftLeg'); ops.addIK(); } },

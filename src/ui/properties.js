@@ -206,13 +206,13 @@ function dataTab(a) {
       help('<b>In Front</b> draws the bones over the mesh so you can see and click them inside a character.'),
     ));
     if (a.clipSource) {
-      const s = select(CLIPS.map(([id, label]) => [id, label]), CLIPS[0][0], () => {}); s.id = 'clip-select';
+      const s = select(CLIPS.map(([id, label]) => [id, label]), a.clipChoice || CLIPS[0][0], (v) => { a.clipChoice = v; }); s.id = 'clip-select';
       body.appendChild(panel('Mixamo actions (from Lofi Samurai)', true,
         help('These characters came with motion-capture style animations. Load one to see what they look like as keyframes: one key on every frame.'),
         row('Action', s),
         h('button', { class: 'btn blue wide', id: 'btn-load-action', onclick: async () => {
           const snap = snapshot({ force: true });
-          const n = await bakeClip(a, s.value, app.frameStart);
+          a.clipChoice = s.value; const n = await bakeClip(a, s.value, app.frameStart);
           app.frameEnd = app.frameStart + n; commitSnapshot('Load action', snap);
           ops.setFrame(app.frameStart, { force: true }); flag('clip-loaded'); emit('changed');
           toast(`Loaded ${n} frames of keys. Press <kbd>Space</kbd> to play.`, 'good');
