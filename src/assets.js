@@ -146,7 +146,19 @@ export function addNoodleRig(name = 'Armature') {
 
 // ---------------------------------------------------------------- glTF characters (Lofi Samurai fighters)
 const cache = new Map();
+// Some hosts forbid WebAssembly; the meshopt decoder is then unavailable and the
+// uncompressed copies of the models are used instead, so keep its failure quiet.
+MeshoptDecoder.ready?.catch?.(() => {});
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Decode textures through <img> rather than fetch()+createImageBitmap, so pages whose
+// security policy blocks fetching blob: URLs still get their textures.
+{
+  const parse = loader.parse.bind(loader);
+  loader.parse = (...args) => {
+    const cib = self.createImageBitmap;
+    try { self.createImageBitmap = undefined; return parse(...args); } finally { self.createImageBitmap = cib; }
+  };
+}
 
 export const CHARACTERS = {
   lofi: { file: 'models/lofi.glb', name: 'Lofi', blurb: 'Lofi the Yeti, the hero of Lofi Samurai' },
