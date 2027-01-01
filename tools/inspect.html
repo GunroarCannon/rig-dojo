@@ -1,0 +1,25 @@
+<!doctype html><html><body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+window.inspect = async (url) => {
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+  const out = { clips: g.animations.map(a => [a.name, +a.duration.toFixed(2), a.tracks.length]) };
+  let sk; g.scene.traverse(o => { if (o.isSkinnedMesh) sk = o; });
+  out.mesh = { name: sk.name, verts: sk.geometry.attributes.position.count, index: !!sk.geometry.index, attrs: Object.keys(sk.geometry.attributes), mat: sk.material.type, bindMode: sk.bindMode };
+  g.scene.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(sk); out.bbox = [bb.min.toArray().map(v=>+v.toFixed(2)), bb.max.toArray().map(v=>+v.toFixed(2))];
+  out.bones = sk.skeleton.bones.slice(0, 40).map((b, i) => {
+    const m = new THREE.Matrix4().copy(sk.skeleton.boneInverses[i]).invert();
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); m.decompose(p, q, s);
+    const y = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    let dir = null; const c = b.children.find(c => c.isBone);
+    if (c) { const ci = sk.skeleton.bones.indexOf(c); const cm = new THREE.Matrix4().copy(sk.skeleton.boneInverses[ci]).invert(); const cp = new THREE.Vector3().setFromMatrixPosition(cm); dir = cp.sub(p).normalize(); }
+    return [b.name, b.parent && b.parent.name, p.toArray().map(v => +v.toFixed(2)), s.x.toFixed(2), dir ? y.dot(dir).toFixed(2) : '-'];
+  });
+  out.rootChain = []; let o = sk; while (o) { out.rootChain.push(o.type + ':' + o.name + ' s=' + o.scale.x.toFixed(3) + ' r=' + o.rotation.x.toFixed(2)); o = o.parent; }
+  const sb = sk.skeleton.bones[0]; let p = sb; out.boneChain = []; while (p) { out.boneChain.push(p.type + ':' + p.name + ' s=' + p.scale.x.toFixed(3)); p = p.parent; }
+  return out;
+};
+window.ready = true;
+</script></body></html>
